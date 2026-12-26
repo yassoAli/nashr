@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ناشر — لوحة النشر · إعداد ياسر المهندس</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">ن</div>
+    <div class="brand-text">
+      <h1>ناشر</h1>
+      <p>لوحة واحدة تنشر على تيليجرام، بينترست، لينكد إن، فيسبوك · إعداد ياسر المهندس</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="pill" id="mode-pill"><span class="dot"></span><span id="mode-text">جارٍ التحميل…</span></div>
+    <div class="clock" id="clock">—</div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-view="publish">نشر جديد</button>
+  <button class="tab" data-view="channels">القنوات</button>
+  <button class="tab" data-view="settings">الإعداد</button>
+</nav>
+
+<main>
+
+  <section class="view active" id="view-publish">
+    <div class="grid">
+
+      <div class="card composer">
+        <div class="card-head">
+          <h2>اكتب البوست مرة واحدة</h2>
+          <span class="hint" id="char-count">0 حرف</span>
+        </div>
+
+        <textarea id="post-text" rows="7" placeholder="اكتب البوست هنا… هيطلع زي ما هو على كل القنوات اللي تختارها."></textarea>
+
+        <div class="row two">
+          <label class="field">
+            <span>عنوان (لبينترست اختياري)</span>
+            <input id="post-title" type="text" placeholder="عنوان قصير للبين">
+          </label>
+          <label class="field">
+            <span>لينك (اختياري)</span>
+            <input id="post-link" type="url" placeholder="https://…">
+          </label>
+        </div>
+
+        <div class="field">
+          <span>صور (اختياري · حتى ١٠)</span>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="file-input" accept="image/*" multiple hidden>
+            <div class="dz-inner">
+              <strong>اسحب صورة هنا أو اضغط للاختيار</strong>
+              <small>JPG / PNG · بينترست ولينكد إن بياخدوا أول صورة</small>
+            </div>
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+
+        <div class="field">
+          <span>القنوات</span>
+          <div class="chips" id="channel-chips"></div>
+        </div>
+
+        <div class="publish-row">
+          <label class="field grow">
+            <span>ميعاد النشر (الجدولة)</span>
+            <input id="due-at" type="datetime-local">
+          </label>
+          <div class="actions">
+            <button class="btn primary" id="btn-schedule">جدول البوست</button>
+            <button class="btn ghost" id="btn-now">انشر دلوقتي</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="card stats">
+          <h2>الحالة</h2>
+          <div class="stat-grid">
+            <div class="stat"><b id="st-pending">0</b><span>منتظر</span></div>
+            <div class="stat"><b id="st-done">0</b><span>تم</span></div>
+            <div class="stat"><b id="st-failed">0</b><span>فشل</span></div>
+            <div class="stat"><b id="st-next">—</b><span>الجاي</span></div>
+          </div>
+          <div class="note" id="next-note">مفيش حاجة مجدولة.</div>
+        </div>
+
+        <div class="card rules">
+          <h2>إزاي بيشتغل</h2>
+          <ul>
+            <li>اللوحة صفحة ثابتة على جيت هاب — مفيش سيرفر ينام.</li>
+            <li>النشر بيتم من GitHub Actions كل ٥ دقايق (ممكن يتأخر دقايق).</li>
+            <li>التوكنات في GitHub Secrets — مش في الصفحة ولا في الملفات.</li>
+            <li>مفيش حذف أو تعديل لأي بوست منشور من هنا — النشر بس.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="card queue">
+        <div class="card-head">
+          <h2>المنشورات</h2>
+          <span class="hint" id="queue-hint">—</span>
+        </div>
+        <div id="posts"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="view" id="view-channels">
+    <p class="lead">
+      التوكنات بتتحفظ في <strong>GitHub Secrets</strong> (مشفّرة عند جيت هاب)، والنشر بيقراها من هناك وقت التشغيل.
+      اللوحة نفسها مش شايفاها ومش بتبعتها لأي حد. كل قناة ليها أسماء أسرار محددة — ضيفها مرة واحدة وخلاص.
+    </p>
+    <div class="channels-grid" id="channels-grid"></div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="card settings-card">
+      <h2>ربط اللوحة بالريبو</h2>
+      <p class="lead" style="margin-top:8px">
+        اللوحة بتقرا وتكتب ملف <code>posts.json</code> في ريبو جيت هاب بتاعك. عشان تكتب، محتاج توكن وصول شخصي من جيت هاب
+        (Fine-grained token) بصلاحيتين: <strong>Contents: Read and write</strong> و<strong>Actions: Read and write</strong> على الريبو ده بس.
+        التوكن بيتخزن في متصفحك انت بس (localStorage) ومش بيتبعت لأي حد غير جيت هاب.
+      </p>
+      <div class="row two">
+        <label class="field"><span>المستخدم / المنظمة</span><input id="cfg-owner" type="text" placeholder="yassoAli"></label>
+        <label class="field"><span>اسم الريبو</span><input id="cfg-repo" type="text" placeholder="nashr"></label>
+      </div>
+      <label class="field"><span>الفرع</span><input id="cfg-branch" type="text" placeholder="main"></label>
+      <label class="field">
+        <span>GitHub Token (اختياري للقراءة فقط)</span>
+        <input id="cfg-pat" type="password" placeholder="github_pat_…" autocomplete="new-password">
+      </label>
+      <div class="chan-actions">
+        <button class="btn primary" id="btn-save-cfg">حفظ واختبار</button>
+        <button class="btn small danger" id="btn-clear-cfg">مسح الإعداد من المتصفح</button>
+      </div>
+      <div class="chan-msg" id="cfg-msg" style="display:none"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
