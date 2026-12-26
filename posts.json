@@ -10,9 +10,18 @@
       ],
       "images": [],
       "dueAt": "2026-12-26T14:19:37.000Z",
-      "status": "pending",
-      "results": {},
-      "createdAt": "2026-12-26T14:17:07.000Z"
+      "status": "done",
+      "results": {
+        "test": {
+          "ok": true,
+          "ref": "test-1798300174220",
+          "note": "اختبار",
+          "at": "2026-12-26T15:49:34.220Z"
+        }
+      },
+      "createdAt": "2026-12-26T14:17:07.000Z",
+      "startedAt": "2026-12-26T15:49:34.086Z",
+      "finishedAt": "2026-12-26T15:49:34.220Z"
     }
   ]
 }
